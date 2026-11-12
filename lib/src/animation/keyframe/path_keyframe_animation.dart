@@ -33,7 +33,13 @@ class PathKeyframeAnimation extends KeyframeAnimation<Offset> {
     }
 
     if (_pathMeasureKeyframe != pathKeyframe) {
-      _pathMeasure = path.computeMetrics().toList().first;
+      var metrics = path.computeMetrics().toList();
+      if (metrics.isEmpty) {
+        // A sub-pixel / zero-length motion path yields no PathMetrics, so the
+        // unguarded `.first` throws; fall back to the keyframe start value.
+        return keyframe.startValue!;
+      }
+      _pathMeasure = metrics.first;
       _pathMeasureKeyframe = pathKeyframe;
     }
 
