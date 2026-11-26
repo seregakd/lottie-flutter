@@ -91,9 +91,17 @@ class KeyframesParser {
     var lastKeyframe = keyframes[size - 1];
     if ((lastKeyframe.startValue == null || lastKeyframe.endValue == null) &&
         keyframes.length > 1) {
-      // The only purpose the last keyframe has is to provide the end frame of the previous
-      // keyframe.
-      keyframes.remove(lastKeyframe);
+      var previous = keyframes[size - 2];
+      if (lastKeyframe.startValue != null &&
+          !identical(previous.endValue, lastKeyframe.startValue)) {
+        // The previous keyframe never reaches this value (it is a hold), so
+        // keep this one as a static keyframe, as After Effects does.
+        lastKeyframe.endValue = lastKeyframe.startValue;
+      } else {
+        // The only purpose the last keyframe has is to provide the end frame of the previous
+        // keyframe.
+        keyframes.remove(lastKeyframe);
+      }
     }
   }
 }
