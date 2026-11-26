@@ -37,12 +37,7 @@ class ImageLayer extends BaseLayer {
       bitmap.width.toDouble(),
       bitmap.height.toDouble(),
     );
-    var dst = Rect.fromLTWH(
-      0,
-      0,
-      bitmap.width.toDouble(),
-      bitmap.height.toDouble(),
-    );
+    var dst = _sceneRect(bitmap);
     canvas.drawImageRect(bitmap, src, dst, paint);
     canvas.restore();
   }
@@ -52,15 +47,19 @@ class ImageLayer extends BaseLayer {
     var superBounds = super.getBounds(parentMatrix, applyParents: applyParents);
     var bitmap = getBitmap();
     if (bitmap != null) {
-      var bounds = Rect.fromLTWH(
-        0,
-        0,
-        bitmap.width.toDouble(),
-        bitmap.height.toDouble(),
-      );
-      return boundsMatrix.mapRect(bounds);
+      return boundsMatrix.mapRect(_sceneRect(bitmap));
     }
     return superBounds;
+  }
+
+  /// The image's rect in the scene: its declared size, else the bitmap's.
+  Rect _sceneRect(Image bitmap) {
+    // Images are often exported at 2x their declared w/h. lottie-android
+    // resizes them to w/h on load and lottie-web sizes them by w/h.
+    var asset = lottieDrawable.composition.images[layerModel.refId];
+    var width = (asset?.width ?? 0) > 0 ? asset!.width : bitmap.width;
+    var height = (asset?.height ?? 0) > 0 ? asset!.height : bitmap.height;
+    return Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble());
   }
 
   Image? getBitmap() {
